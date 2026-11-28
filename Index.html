@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>University English Placement Test</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#172033;background:#f4f6fb}
+*{box-sizing:border-box}
+body{margin:0;padding:18px}
+.wrap{max-width:850px;margin:auto}
+header,.panel,.question,.result{background:white;border:1px solid #e2e7f0;border-radius:14px;padding:20px;margin-bottom:14px}
+h1{font-size:clamp(23px,4vw,32px);margin:0 0 8px}
+h2{font-size:20px;margin:0 0 14px}
+.meta{color:#586579;line-height:1.6}
+.bar{height:8px;background:#e8edf5;border-radius:9px;overflow:hidden;margin:12px 0}
+.fill{height:100%;width:0;background:#2563eb;transition:.2s}
+.qtitle{font-weight:700;line-height:1.5;margin-bottom:12px}
+.option{display:flex;gap:10px;padding:10px;border:1px solid #e4e8ef;border-radius:9px;margin:7px 0;cursor:pointer;line-height:1.4}
+.option:hover{background:#f6f8fc}
+.option input{margin-top:3px;accent-color:#2563eb}
+button{border:0;border-radius:10px;padding:13px 18px;font-size:15px;font-weight:700;cursor:pointer;background:#1d4ed8;color:white}
+button.secondary{background:#e8edf5;color:#172033}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.result{display:none}
+.score{font-size:38px;font-weight:800;color:#166534}
+.small{font-size:13px;color:#667085}
+@media print{body{background:white}.actions{display:none}.question{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+<h1>University English Placement Test</h1>
+<div class="meta">
+Vocabulary &amp; Grammar · 80 multiple-choice questions · 80 points<br>
+Suggested time: 60 minutes. Choose one answer for each question. Your score is calculated automatically.
+</div>
+<div class="bar"><div class="fill" id="progress"></div></div>
+<div class="small" id="count">0 of 80 answered</div>
+</header>
+<div id="quiz"></div>
+<div class="panel actions">
+<button id="submit">Submit test &amp; calculate score</button>
+<button class="secondary" id="reset">Reset answers</button>
+</div>
+<section class="result" id="result"></section>
+</main>
+
+<script>
+const data = [
+["The term 'sympathetic nervous system' refers to the division responsible for:", ["Resting and digestion", "The body's emergency response", "Memory formation", "Hormonal regulation"], 1],
+["What is the closest meaning of 'acute' in a medical context?", ["Long-lasting", "Mild", "Severe and intense", "Unimportant"], 2],
+["Which word refers to the act of breathing?", ["Respiration", "Circulation", "Digestion", "Regulation"], 0],
+["If blood vessels dilate, they:", ["Become narrower", "Become wider", "Stop functioning", "Become blocked"], 1],
+["To suppress an activity means to:", ["Increase it", "Observe it", "Reduce or prevent it", "Make it permanent"], 2],
+["Which word describes something that continues for a long time?", ["Acute", "Prolonged", "Temporary", "Sudden"], 1],
+["The word 'deleterious' is closest in meaning to:", ["Beneficial", "Harmful", "Effective", "Neutral"], 1],
+["To facilitate a process means to:", ["Make it easier", "Prevent it", "Complicate it", "Postpone it"], 0],
+["To modulate a biological process means to:", ["Destroy it", "Adjust or regulate it", "Stop it permanently", "Ignore it"], 1],
+["The parasympathetic nervous system is primarily associated with:", ["Fight-or-flight responses", "Rest-and-digest activities", "Emergency reactions", "Intense physical activity"], 1],
+["The phrase 'perceived as' means:", ["Ignored as", "Considered or regarded as", "Rejected as", "Separated from"], 1],
+["Which of the following is an example of a deleterious effect?", ["Improved concentration", "Increased efficiency", "Damage to the respiratory system", "Enhanced recovery"], 2],
+["Which of the following is most closely related to respiration?", ["Breathing", "Blood clotting", "Digestion", "Muscle contraction"], 0],
+  ["A prolonged period of stress is one that:", ["Occurs suddenly", "Lasts for an extended time", "Ends immediately", "Is always harmless"], 1],
+["Which word is the opposite of 'dilate'?", ["Expand", "Widen", "Narrow", "Enlarge"], 2],
+["Which word is closest in meaning to 'facilitate'?", ["Hinder", "Assist", "Prevent", "Suppress"], 1],
+["If a drug suppresses inflammation, it:", ["Increases inflammation", "Reduces inflammation", "Causes inflammation", "Has no effect on inflammation"], 1],
+["A condition described as acute is generally:", ["Severe or intense", "Permanent", "Always harmless", "Slowly developing over many years"], 0],
+["Which expression means 'considered to be something'?", ["Perceived as", "Prolonged by", "Dilated into", "Suppressed from"], 0],
+["The ability to modulate heart rate means the ability to:", ["Stop the heart", "Adjust heart rate", "Destroy heart tissue", "Prevent respiration"], 1],
+["Which nervous system division generally reduces heart rate during rest?", ["Sympathetic", "Parasympathetic", "Central only", "Somatic only"], 1],
+["Which of these is most likely to facilitate learning?", ["Clear explanations", "Constant interruptions", "Confusing instructions", "Unnecessary complications"], 0],
+["Which sentence uses 'deleterious' correctly?", ["Exercise has a deleterious effect on all people.", "Smoking can have deleterious effects on health.", "The medicine was deleterious because it improved recovery.", "The treatment was deleterious because it was effective."], 1],
+["The opposite of 'suppress' is closest to:", ["Inhibit", "Restrict", "Stimulate", "Prevent"], 2],
+["Which of the following refers to the widening of an opening or blood vessel?", ["Dilation", "Suppression", "Respiration", "Modulation"], 0],
+["What does 'regarded as' mean?", ["Looked after", "Considered to be", "Taken away", "Made easier"], 1],
+["Which of the following best describes the sympathetic nervous system?", ["It supports digestion during rest.", "It prepares the body for emergency situations.", "It controls conscious thought only.", "It prevents all bodily responses."], 1],
+["Which word is most appropriate for a sudden, intense medical condition?", ["Prolonged", "Acute", "Neutral", "Gradual"], 1],
+["Which of these words is closest to 'regulate'?", ["Modulate", "Suppress", "Harm", "Prolong"], 0],
+["A prolonged exposure to a harmful substance means:", ["A brief contact", "Continuous or extended contact", "No contact", "An accidental short exposure"], 1],
+["Which word does NOT have a meaning similar to 'harmful'?", ["Deleterious", "Damaging", "Beneficial", "Detrimental"], 2],
+["Which of the following is most closely associated with the rest-and-digest response?", ["Sympathetic activation", "Parasympathetic activation", "Emergency response", "Acute stress"], 1],
+["The term 'perceived' is related to:", ["Being noticed or interpreted", "Being destroyed", "Being prevented", "Being prolonged"], 0],
+["Which verb means to make something less active?", ["Facilitate", "Suppress", "Dilate", "Modulate"], 1],
+["Which sentence correctly uses 'prolonged'?", ["The prolonged meeting lasted five hours.", "The prolonged meeting lasted five seconds and ended immediately.", "He prolonged the room.", "She was prolonged by the medicine."], 0],
+["What is the closest meaning of 'acute pain'?", ["Mild pain", "Severe or intense pain", "Pain that is always permanent", "Pain that is impossible to notice"], 1],
+["Which of the following is a correct example of modulation?", ["Adjusting the intensity of a response", "Eliminating every biological process", "Preventing all communication", "Increasing every response without control"], 0],
+["Which word best completes the sentence? Regular exercise can __ cardiovascular health.", ["hinder", "facilitate", "suppress", "deleterious"], 1],
+  ["A prolonged period of stress is one that:", ["Occurs suddenly", "Lasts for an extended time", "Ends immediately", "Is always harmless"], 1],
+["Which word is the opposite of 'dilate'?", ["Expand", "Widen", "Narrow", "Enlarge"], 2],
+["Which word is closest in meaning to 'facilitate'?", ["Hinder", "Assist", "Prevent", "Suppress"], 1],
+["If a drug suppresses inflammation, it:", ["Increases inflammation", "Reduces inflammation", "Causes inflammation", "Has no effect on inflammation"], 1],
+["A condition described as acute is generally:", ["Severe or intense", "Permanent", "Always harmless", "Slowly developing over many years"], 0],
+["Which expression means 'considered to be something'?", ["Perceived as", "Prolonged by", "Dilated into", "Suppressed from"], 0],
+["The ability to modulate heart rate means the ability to:", ["Stop the heart", "Adjust heart rate", "Destroy heart tissue", "Prevent respiration"], 1],
+["Which nervous system division generally reduces heart rate during rest?", ["Sympathetic", "Parasympathetic", "Central only", "Somatic only"], 1],
+["Which of these is most likely to facilitate learning?", ["Clear explanations", "Constant interruptions", "Confusing instructions", "Unnecessary complications"], 0],
+["Which sentence uses 'deleterious' correctly?", ["Exercise has a deleterious effect on all people.", "Smoking can have deleterious effects on health.", "The medicine was deleterious because it improved recovery.", "The treatment was deleterious because it was effective."], 1],
+["The opposite of 'suppress' is closest to:", ["Inhibit", "Restrict", "Stimulate", "Prevent"], 2],
+["Which of the following refers to the widening of an opening or blood vessel?", ["Dilation", "Suppression", "Respiration", "Modulation"], 0],
+["What does 'regarded as' mean?", ["Looked after", "Considered to be", "Taken away", "Made easier"], 1],
+["Which of the following best describes the sympathetic nervous system?", ["It supports digestion during rest.", "It prepares the body for emergency situations.", "It controls conscious thought only.", "It prevents all bodily responses."], 1],
+["Which word is most appropriate for a sudden, intense medical condition?", ["Prolonged", "Acute", "Neutral", "Gradual"], 1],
+["Which of these words is closest to 'regulate'?", ["Modulate", "Suppress", "Harm", "Prolong"], 0],
+["A prolonged exposure to a harmful substance means:", ["A brief contact", "Continuous or extended contact", "No contact", "An accidental short exposure"], 1],
+["Which word does NOT have a meaning similar to 'harmful'?", ["Deleterious", "Damaging", "Beneficial", "Detrimental"], 2],
+["Which of the following is most closely associated with the rest-and-digest response?", ["Sympathetic activation", "Parasympathetic activation", "Emergency response", "Acute stress"], 1],
+["The term 'perceived' is related to:", ["Being noticed or interpreted", "Being destroyed", "Being prevented", "Being prolonged"], 0],
+["Which verb means to make something less active?", ["Facilitate", "Suppress", "Dilate", "Modulate"], 1],
+["Which sentence correctly uses 'prolonged'?", ["The prolonged meeting lasted five hours.", "The prolonged meeting lasted five seconds and ended immediately.", "He prolonged the room.", "She was prolonged by the medicine."], 0],
+["What is the closest meaning of 'acute pain'?", ["Mild pain", "Severe or intense pain", "Pain that is always permanent", "Pain that is impossible to notice"], 1],
+["Which of the following is a correct example of modulation?", ["Adjusting the intensity of a response", "Eliminating every biological process", "Preventing all communication", "Increasing every response without control"], 0],
+["Which word best completes the sentence? Regular exercise can __ cardiovascular health.", ["hinder", "facilitate", "suppress", "deleterious"], 1],
+  ["Which expression is grammatically equivalent to 'considered as' in this context?", ["Perceived as", "Prolonged as", "Dilated as", "Suppressed as"], 0],
+["Which term describes a biological process that is adjusted rather than completely stopped?", ["Modulation", "Destruction", "Elimination", "Interruption"], 0],
+  ["__ it was raining heavily, the match was cancelled.", ["Because of", "As", "Due to", "Owing to"], 1],
+["She couldn't attend the meeting __ her illness.", ["because", "since", "because of", "as"], 2],
+["__ he had no previous experience, he performed very well.", ["Because of", "Due to", "Seeing that", "Owing to"], 2],
+["We should leave now, __ it is getting dark.", ["for", "due to", "because of", "owing to"], 0],
+["The experiment was unsuccessful __ a technical problem.", ["because", "as", "since", "due to"], 3],
+["__ you have finished your work, you can leave early.", ["Seeing as", "Because of", "Due to", "Owing to"], 0],
+["The company succeeded __ its innovative strategy.", ["because", "since", "owing to", "for"], 2],
+["The lecture was cancelled __ the professor was ill.", ["because of", "because", "due to", "owing to"], 1],
+["The treatment is effective __ it targets the underlying cause of the disease.", ["in that", "due to", "because of", "owing to"], 0],
+["__ education improves critical thinking, it should be accessible to everyone.", ["Because of", "Inasmuch as", "Due to", "Owing to"], 1],
+["The flight was delayed __ heavy snowfall.", ["because", "since", "as", "because of"], 3],
+["__ the weather was terrible, we decided to stay indoors.", ["Owing to", "Due to", "Since", "Because of"], 2],
+["He was unable to concentrate __ the noise.", ["because", "as", "for", "owing to"], 3],
+["The method is unusual __ it requires very little equipment.", ["in that", "because of", "owing to", "due to"], 0],
+["__ I had an early appointment, I went to bed early.", ["Because of", "As", "Due to", "Owing to"], 1],
+["The project was postponed __ financial difficulties.", ["because", "since", "due to", "as"], 2],
+["She decided to take a taxi, __ she was running late.", ["for", "because of", "owing to", "due to"], 0],
+["__ you are already here, you might as well join us.", ["Seeing as", "Due to", "Because of", "Owing to"], 0],
+["The company closed several branches __ a decline in sales.", ["because", "since", "as", "owing to"], 3],
+["The research is important __ it provides new evidence.", ["in that", "due to", "because of", "owing to"], 0],
+["Which sentence is grammatically correct?", ["The delay was owing to heavy traffic.", "The delay was because heavy traffic.", "The delay was due to heavy traffic.", "The delay was due heavy traffic."], 2],
+["Which sentence uses 'for' correctly as a conjunction?", ["We stayed home, for it was snowing.", "We stayed home for the snow.", "For it was snowing, we stayed home because of.", "We stayed home due for snowing."], 0],
+["Choose the correct option: The match was cancelled __ the storm.", ["because", "since", "as", "because of"], 3],
+["Which connector is generally more formal than 'because of'?", ["Seeing as", "Owing to", "Because", "As"], 1],
+["Which sentence is correct?", ["Due to she was tired, she went home.", "Due to her tiredness, she went home.", "Due she was tired, she went home.", "Due to being she tired, she went home."], 1],
+["The film is unusual __ it has no dialogue.", ["because of", "owing to", "in that", "due to"], 2],
+["__ the importance of sleep, students should avoid staying up too late.", ["Because", "Inasmuch as", "Because of", "For"], 1],
+["Choose the correct sentence.", ["Since the road was blocked, we took another route.", "Since the road was blocked of, we took another route.", "Since of the road was blocked, we took another route.", "Since the road due to blocked, we took another route."], 0],
+["The event was postponed __ the organizer's absence.", ["because", "as", "owing to", "for"], 2],
+["Which option can introduce a reason in a formal written sentence?", ["Inasmuch as", "Seeing as", "Because of", "Due to"], 0],
+  ["__ I was feeling unwell, I decided to stay at home.", ["Because of", "Owing to", "As", "Due to"], 2],
+["The device stopped working __ a power failure.", ["since", "because", "as", "because of"], 3],
+["Which sentence uses 'since' to give a reason?", ["I have lived here since 2020.", "Since it was late, we went home.", "I haven't seen him since Monday.", "It has been two years since we met."], 1],
+["Choose the best option: The company's success is __ its new management.", ["owing to", "due to", "because", "as"], 1],
+["Which connector is more common in informal English?", ["Inasmuch as", "For", "Seeing as", "In that"], 2],
+["The doctor recommended rest, __ the patient was experiencing severe fatigue.", ["for", "because of", "due to", "owing to"], 0],
+["__ the results were inconclusive, further research was necessary.", ["Because of", "Due to", "As", "Owing to"], 2],
+["The school was closed __ the severe weather conditions.", ["because", "since", "for", "due to"], 3],
+["Which option is followed by a noun phrase rather than a clause?", ["Because", "Since", "As", "Owing to"], 3],
+["Which sentence is incorrect?", ["The delay was due to bad weather.", "The delay occurred because it was raining.", "The delay was owing to bad weather.", "The delay was owing to it was raining."], 3]
+];
+
+const quiz = document.getElementById('quiz');
+const letters = ['A','B','C','D'];
+
+data.forEach((q,i)=>{
+ if(i===0){
+  const h=document.createElement('section');
+  h.className='panel';
+  h.innerHTML='<h2>Part I – Vocabulary &amp; Terminology</h2><div class="small">Questions 1–40</div>';
+  quiz.appendChild(h);
+ }
+ if(i===40){
+  const h=document.createElement('section');
+  h.className='panel';
+  h.innerHTML='<h2>Part II – Grammar: Connectors</h2><div class="small">Questions 41–80</div>';
+  quiz.appendChild(h);
+ }
+ const card=document.createElement('section');
+ card.className='question';
+ card.id='q'+i;
+
+ const title=document.createElement('div');
+ title.className='qtitle';
+ title.textContent=(i+1)+'. '+q[0];
+ card.appendChild(title);
+
+ q[1].forEach((opt,j)=>{
+  const label=document.createElement('label');
+  label.className='option';
+
+  const radio=document.createElement('input');
+  radio.type='radio';
+  radio.name='q'+i;
+  radio.value=j;
+  radio.addEventListener('change',update);
+
+  const span=document.createElement('span');
+  span.textContent=letters[j]+'. '+opt;
+
+  label.append(radio,span);
+  card.appendChild(label);
+ });
+ quiz.appendChild(card);
+});
+
+function update(){
+ const n=data.filter((_,i)=>
+  document.querySelector('input[name="q'+i+'"]:checked')
+ ).length;
+
+ document.getElementById('count').textContent=n+' of 80 answered';
+ document.getElementById('progress').style.width=(n/80*100)+'%';
+}
+
+document.getElementById('submit').addEventListener('click',()=>{
+ const unanswered=data.map((_,i)=>i).filter(i=>
+  !document.querySelector('input[name="q'+i+'"]:checked')
+ );
+
+ if(unanswered.length){
+  if(!confirm('You have '+unanswered.length+' unanswered question(s). Submit anyway?')){
+   document.getElementById('q'+unanswered[0]).scrollIntoView({behavior:'smooth'});
+   return;
+  }
+ }
+
+ let total=0,vocab=0,grammar=0,attempted=0;
+
+ data.forEach((q,i)=>{
+  const chosen=document.querySelector('input[name="q'+i+'"]:checked');
+  const correct=chosen&&Number(chosen.value)===q[2];
+
+  if(chosen)attempted++;
+  if(correct){
+   total++;
+   if(i<40)vocab++;
+   else grammar++;
+  }
+
+  const card=document.getElementById('q'+i);
+  card.style.borderColor=chosen?(correct?'#16a34a':'#dc2626'):'#e2e7f0';
+
+  card.querySelectorAll('.option').forEach((el,j)=>{
+   el.style.background=j===q[2]?'#ecfdf3':'';
+   el.style.borderColor=j===q[2]?'#16a34a':'';
+
+   if(chosen&&Number(chosen.value)===j&&!correct){
+    el.style.background='#fef2f2';
+    el.style.borderColor='#dc2626';
+   }
+  });
+ });
+
+ const pct=Math.round(total/80*100);
+ const r=document.getElementById('result');
+ r.style.display='block';
+  r.innerHTML=
+ '<h2>Your result</h2>'+
+ '<div class="score">'+total+' / 80</div>'+
+ '<p><b>'+pct+'%</b> overall · '+attempted+' answered</p>'+
+ '<p>Vocabulary: <b>'+vocab+' / 40</b> ('+Math.round(vocab/40*100)+'%)</p>'+
+ '<p>Grammar: <b>'+grammar+' / 40</b> ('+Math.round(grammar/40*100)+'%)</p>'+
+ '<p class="small">Correct answers are highlighted in green. Incorrect selected answers are highlighted in red. This is a practice-test score, not an official CEFR certificate.</p>'+
+ '<button onclick="window.print()">Print / Save result</button>';
+
+ r.scrollIntoView({behavior:'smooth'});
+});
+
+document.getElementById('reset').addEventListener('click',()=>{
+ if(confirm('Clear all answers and start again?')){
+  document.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);
+  document.getElementById('result').style.display='none';
+
+  document.querySelectorAll('.question').forEach(x=>{
+   x.style.borderColor='';
+   x.querySelectorAll('.option').forEach(y=>{
+    y.style.background='';
+    y.style.borderColor='';
+   });
+  });
+
+  update();
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
+});
+</script>
+</body>
+</html>
